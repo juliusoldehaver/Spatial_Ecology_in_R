@@ -56,11 +56,68 @@ plot(stackNIR, col=mako(100))
 plot(stackNIR[[2]], stackNIR[[4]])
 abline(0,1, col="red") # y=x
 
-# Exercise: given the statistical funciton sd. calculate the standard deviation of the NIR with a moving window
+# Exercise: given the statistical function sd. calculate the standard deviation of the NIR with a moving window
 # sd 3x3
 # sd <- focal(sent[[1]], w=3, fun="sd") # avoid this! Otherwise you will overwrite the statistical function with the object 
 sdNIR <- focal(sent[[1]], w=3, fun="sd")
 stacksd <- c(sent[[1]], sdNIR)
 plot(stacksd, col=cividis(100))
 plot(stacksd)
+
+# Exercise: calculate standard deviation for:
+# 7x7pixels
+# 13x13 pixels
+#And make a stack of all of the data: orignial, 3x3, 7x7, 13x13
+# rename the inner layers of the stack
+
+sdNIR7 <- focal(sent[[1]], w=7, fun="sd")
+sdNIR13 <- focal(sent[[1]], w=13, fun="sd")
+stacksd <- c(sent[[1]], sdNIR, sdNIR7, sdNIR13)
+names(stacksd) <- c("original","sdNIR3","sdNIR7","sdNIR13")
+plot(stacksd, col=plasma(100))
+
+# Measuring the cariability of the whole orignila image
+
+sentsd <- focal(sent, w=7, fun="sd")
+
+# layer 1 # NIR
+# layer 2 # red
+# layer 3 # green
+
+# The output image has three layers:
+# hypothesis: terra is calculating the sd on every single layer
+# Test: plotting the NIR sd cs. the sd of the first layer of sent
+
+teststack <- c(sdNIR7, sentsd[[1]])
+plot(teststack)
+
+# scatterplot to test if they are exactly the same (and not just visually the same)
+plot(sdNIR7, sentsd[[1]])
+# cor(sdNIR7, sentsd[[1]]) leads to error because they are maps and not a vector (therefore no correlation possible)
+
+x <- values(sdNIR7)
+y <- values(sentsd[[1]])
+cor(x, y, use="complete.obs")
+
+# since cor=1 the data are the same
+
+# Loop
+sdNIR <- list()
+
+for (w in 1:27) {
+  if (w %% 2 == 1 && w > 1) {
+    sdNIR[[paste0("w",w)]] <- focal(
+      sent[[1]],
+      w = matrix(1, nrow=w, ncol=w),
+      fun="sd"
+    )
+  }
+}
+
+# Changingthe list to a  raster
+sdNIR_stack <- rast(sdNIR)
+names(sdNIR_stack) <- names(sdNIR)
+
+plot(sdNIR_stack)
+
 
