@@ -1,0 +1,14 @@
+# Code to develop bivariate mapping
+# install.packages("biscale")
+# install.packages("cowscale")
+library(terra)
+library(ImageRy)
+library(biscale)
+library(cowscale)
+
+# Import the set
+sent <- im.import("sentinel.png")
+
+# Bivariate mapping
+im.bivariate(sent[[1]], sent[[2]], xlab="blabla", ylab="blabla", add_legend=T)
+
